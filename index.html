@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class X Revision - FA1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Deep Black / Yellow / Purple Theme */
+    --bg:            #09090b;
+    --bg-alt:        #121016;
+    --surface:       #18181b;
+    --surface-hi:    #27272a;
+    --border:        #333338;
+    --text:          #fafafa;
+    --muted:         #a1a1aa;
+    --mono:          'JetBrains Mono', monospace;
+    --display:       'Outfit', sans-serif;
+    --body:          'Outfit', sans-serif;
+
+    /* Primary Accent - Purple */
+    --mint:          #c084fc; 
+    --mint-dim:      rgba(192, 132, 252, 0.15);
+    /* Secondary Accent - Yellow */
+    --amber:         #fde047;
+    --amber-dim:     rgba(253, 224, 71, 0.15);
+    /* Error/False - Red/Coral */
+    --coral:         #fb7185;
+    --coral-dim:     rgba(251, 113, 133, 0.15);
+    /* Gradient Accent - Fuchsia */
+    --violet:        #d946ef;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.5;
+    padding-bottom:120px;
+  }
+
+  ::selection{ background:var(--mint); color:#09090b; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    max-width:960px;
+    margin:0 auto;
+    padding:56px 24px 20px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--mint);
+    letter-spacing:.06em;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{ content:"//"; color:var(--muted); }
+  h1{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(32px, 5vw, 52px);
+    line-height:1.08;
+    margin:14px 0 10px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{ color:var(--mint); }
+  .hero p.sub{
+    color:var(--muted);
+    font-size:16px;
+    max-width:65ch;
+    margin:0 0 26px;
+  }
+
+  /* compile progress */
+  .compile-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:20px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .compile-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--muted);
+  }
+  #compileMsg{ color:var(--text); font-weight:500; }
+  #compileCount{ color:var(--mint); font-weight:600; }
+  .track{
+    height:10px;
+    border-radius:999px;
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    overflow:hidden;
+  }
+  .track-fill{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--amber), var(--mint));
+    transition:width .4s ease;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tab-bar{
+    max-width:960px;
+    margin:30px auto 0;
+    padding:0 24px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .tab{
+    font-family:var(--mono);
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--muted);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-bottom:none;
+    padding:11px 18px 10px;
+    border-radius:12px 12px 0 0;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:color .15s, background .15s;
+  }
+  .tab .n{
+    background:var(--bg-alt);
+    color:var(--muted);
+    font-size:11px;
+    padding:1px 7px;
+    border-radius:999px;
+  }
+  .tab.active{
+    color:var(--text);
+    background:var(--bg);
+    border-color:var(--border);
+    box-shadow:0 -2px 0 var(--mint) inset;
+  }
+  .tab.active .n{ background:var(--mint-dim); color:var(--mint); }
+  .tab:hover{ color:var(--text); }
+
+  .panel-wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 24px;
+    border-top:1px solid var(--border);
+  }
+  .panel{ display:none; padding-top:26px; }
+  .panel.active{ display:block; animation:fadeIn .25s ease; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  .part-label{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin:26px 0 12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .part-label::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--border);
+  }
+  .group-label{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:15px;
+    color:var(--violet);
+    margin:22px 0 12px;
+    padding-left:12px;
+    border-left:3px solid var(--violet);
+  }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    margin-bottom:14px;
+    overflow:hidden;
+    transition:border-color .15s;
+  }
+  .card:hover{ border-color:#5c3e84; }
+  .card.star{ border-left:3px solid var(--amber); }
+
+  .card-head{
+    display:flex;
+    gap:14px;
+    padding:18px 20px;
+    align-items:flex-start;
+  }
+  .qid{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:13px;
+    color:var(--muted);
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:4px 9px;
+    white-space:nowrap;
+    height:fit-content;
+  }
+  .qtext{
+    font-weight:600;
+    font-size:16px;
+    flex:1;
+  }
+  .qtext code, .qtext pre{
+    font-family:var(--mono);
+    background:var(--bg-alt);
+    border-radius:6px;
+  }
+  .qtext pre{
+    padding:10px 12px;
+    margin:8px 0 0;
+    overflow-x:auto;
+    font-size:13.5px;
+    border:1px solid var(--border);
+  }
+  .qtext code{ padding:2px 6px; font-size:13.5px; }
+  .star-badge{
+    color:var(--amber);
+    font-size:14px;
+    flex-shrink:0;
+  }
+
+  .options{
+    list-style:none;
+    margin:12px 0 0;
+    padding:0 20px 4px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .opt{
+    font-family:var(--body);
+    font-size:14.5px;
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:8px 12px;
+    color:var(--muted);
+    display:flex;
+    gap:8px;
+  }
+  .opt b{ color:var(--text); font-family:var(--mono); }
+  .opt.correct{
+    border-color:var(--mint);
+    background:var(--mint-dim);
+    color:var(--text);
+  }
+  .opt pre, .opt code{
+    font-family:var(--mono);
+    background:none;
+    padding:0;
+    margin:0;
+    color:inherit;
+    white-space:pre-wrap;
+  }
+
+  .reveal-btn{
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    border-top:1px dashed var(--border);
+    color:var(--mint);
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    padding:12px 20px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:14px;
+  }
+  .reveal-btn:hover{ background:var(--mint-dim); }
+  .reveal-btn .chev{ transition:transform .2s ease; }
+  .reveal-btn.open .chev{ transform:rotate(180deg); }
+  .reveal-btn .lbl-open{ display:none; }
+  .reveal-btn.open .lbl-closed{ display:none; }
+  .reveal-btn.open .lbl-open{ display:inline; }
+
+  .answer{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .35s ease;
+    background:var(--bg-alt);
+  }
+  .answer.open{ grid-template-rows:1fr; }
+  .answer-inner{ overflow:hidden; padding:0 20px; }
+  .answer.open .answer-inner{ padding:16px 20px 20px; }
+  .answer-line{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    font-weight:600;
+    font-size:15px;
+  }
+  .answer-line .tick{ font-size:17px; }
+  .answer-line.true .tick{ color:var(--mint); }
+  .answer-line.false .tick{ color:var(--coral); }
+  .answer-mono{
+    font-family:var(--mono);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:2px 8px;
+    font-size:14px;
+  }
+  .explain{
+    margin-top:8px;
+    color:var(--muted);
+    font-size:13.5px;
+    padding-left:27px;
+  }
+  .explain b{ color:var(--text); }
+
+  /* True/False chip layout */
+  .tf-chip{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:600;
+    padding:3px 10px;
+    border-radius:999px;
+    margin-left:10px;
+  }
+  .tf-chip.true{ background:var(--mint-dim); color:var(--mint); }
+  .tf-chip.false{ background:var(--coral-dim); color:var(--coral); }
+
+  /* Bonus grid */
+  .bonus-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .bonus-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px 18px;
+    cursor:pointer;
+  }
+  .bonus-card:hover{ border-color:var(--violet); }
+  .bonus-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .bonus-num{
+    font-family:var(--mono);
+    color:var(--violet);
+    font-size:12px;
+    font-weight:700;
+  }
+  .bonus-q{ font-weight:600; font-size:14.5px; margin-top:6px; }
+  .bonus-a{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px dashed var(--border);
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--mint);
+    display:none;
+  }
+  .bonus-a code{ background:none; }
+  .bonus-card.open .bonus-a{ display:block; }
+  .bonus-hint{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+
+  /* ---------- Theory Q&A ---------- */
+  .theory-body p{ margin:0 0 10px; font-size:14.5px; }
+  .theory-body p:last-child{ margin-bottom:0; }
+  .theory-body ul, .theory-body ol{ margin:8px 0; padding-left:22px; font-size:14.5px; }
+  .theory-body li{ margin:4px 0; }
+  .theory-body table{
+    width:100%;
+    border-collapse:collapse;
+    margin:10px 0;
+    font-size:13.5px;
+  }
+  .theory-body th, .theory-body td{
+    border:1px solid var(--border);
+    padding:8px 10px;
+    text-align:left;
+  }
+  .theory-body th{ background:var(--surface-hi); color:var(--mint); font-family:var(--mono); }
+  .theory-body pre{
+    font-family:var(--mono);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 12px;
+    margin:8px 0;
+    overflow-x:auto;
+    font-size:13.5px;
+  }
+  .box{
+    border-radius:10px;
+    padding:10px 14px;
+    margin:10px 0;
+    font-size:13.5px;
+    color:var(--text);
+  }
+  .box.example{ background:var(--mint-dim); border-left:3px solid var(--mint); }
+  .box.example b{ color:var(--mint); }
+  .box.remember{ background:rgba(255,180,84,0.08); border-left:3px solid var(--amber); }
+  .box.remember b{ color:var(--amber); }
+  .box p{ margin:0; }
+
+  /* Exam tips banner */
+  .tips-banner{
+    background:linear-gradient(135deg, rgba(253, 224, 71, 0.08), rgba(192, 132, 252, 0.08));
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 20px;
+    margin-bottom:22px;
+  }
+  .tips-banner h3{
+    font-family:var(--display);
+    font-size:16px;
+    margin:20px 0 10px;
+    color:var(--mint);
+  }
+  .tips-banner h3:first-child{ margin-top: 0; }
+  .tips-banner ul{ margin:0; padding-left:20px; font-size:14px; }
+  .tips-banner li{ margin:5px 0; }
+  .tips-banner b{ color:var(--amber); }
+  .tips-banner p{ margin:12px 0 4px; font-size:14px; }
+  .tips-banner p:first-child{ margin-top:0; }
+  .tips-banner table{ width:100%; border-collapse:collapse; margin:6px 0 14px; font-size:13px; }
+  .tips-banner th, .tips-banner td{ border:1px solid var(--border); padding:6px 9px; text-align:left; }
+  .tips-banner th{ background:rgba(255,255,255,0.03); color:var(--mint); font-family:var(--mono); }
+
+  /* Practice list — questions only, no answers available */
+  .practice-card{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 18px;
+    margin-bottom:10px;
+  }
+  .practice-num{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--muted);
+    background:var(--bg-alt);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:3px 8px;
+    flex-shrink:0;
+  }
+  .practice-q{ font-size:14.5px; font-weight:500; }
+  .practice-note{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--muted);
+    text-align:center;
+    margin:4px 0 18px;
+  }
+
+  /* Program formatting (No answers, rich text) */
+  .program-card{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px 20px;
+    margin-bottom:14px;
+  }
+  .program-card.star{ border-left:3px solid var(--amber); }
+  .program-q { font-size: 14.5px; font-weight: 500; flex:1; }
+  .program-q ul { margin: 8px 0; padding-left: 22px; font-size: 14px; }
+  .program-q p { margin: 8px 0; }
+  .program-q p:first-child { margin-top: 0; }
+  .program-q p:last-child { margin-bottom: 0; }
+  .program-q table { width:100%; border-collapse:collapse; margin:10px 0; font-size:13.5px; }
+  .program-q th, .program-q td { border:1px solid var(--border); padding:8px 10px; text-align:left; }
+  .program-q th { background:var(--surface-hi); color:var(--mint); font-family:var(--mono); }
+  .program-q code { font-family:var(--mono); background:var(--bg-alt); padding:2px 6px; border-radius:4px; font-size:13px; }
+
+  footer{
+    max-width:960px;
+    margin:50px auto 0;
+    padding:20px 24px;
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:12.5px;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  @media (max-width:640px){
+    .options{ grid-template-columns:1fr; }
+    .bonus-grid{ grid-template-columns:1fr; }
+    .theory-body table, .program-q table, .tips-banner table { display:block; overflow-x:auto; white-space:nowrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">ready to execute</div>
+  <h1>Class X Revision - <span>FA1</span></h1>
+  <p class="sub">ICSE Class X Computer Applications — Definitions, MCQs, and quick revision compiled into one revision run based on BlueJ (Java).</p>
+
+  <div class="compile-card">
+    <div class="compile-row">
+      <span id="compileMsg">Ready to compile...</span>
+      <span><span id="compileCount">0</span> / <span id="compileTotal">0</span> revealed</span>
+    </div>
+    <div class="track"><div class="track-fill" id="trackFill"></div></div>
+  </div>
+</div>
+
+<div class="tab-bar" id="tabBar"></div>
+<div class="panel-wrap" id="panelWrap"></div>
+
+<footer>
+  <span>⭐ = Highly expected in FA-1</span>
+  <span id="footerCount"></span>
+</footer>
+
+<script>
+/* =========================================================================
+   DATA BANK - CLASS 10
+   ========================================================================= */
+
+const AR_OPTIONS = [
+  "Both Assertion and Reason are true, and Reason is the correct explanation.",
+  "Both Assertion and Reason are true, but Reason is not the correct explanation.",
+  "Assertion is true but Reason is false.",
+  "Assertion is false but Reason is true."
+];
+
+const PARTS = [
+  {
+    label: "Part 1 - Definitions & MCQs",
+    theory: [
+      { group: "Section A – Definitions", q: "What is Object Oriented Programming (OOP)?", body: "<p>Object Oriented Programming (OOP) is a programming methodology in which programs are organized using <b>objects</b> that contain <b>data</b> and <b>methods</b>.</p>" },
+      { group: "Section A – Definitions", q: "What is a Class?", body: "<p>A class is a <b>blueprint or template</b> used to create objects. It defines the data members and methods of objects.</p>" },
+      { group: "Section A – Definitions", q: "What is an Object?", body: "<p>An object is an <b>instance of a class</b>. It represents a real-world entity having properties and behaviours.</p><div class=\"box example\"><b>Example</b><pre>Student s = new Student();</pre><p>Here, <code>s</code> is an object.</p></div>" },
+      { group: "Section A – Definitions", q: "Define Encapsulation.", body: "<p>Encapsulation is the process of <b>binding data and methods together into a single unit called a class</b>.</p>" },
+      { group: "Section A – Definitions", q: "Define Abstraction.", body: "<p>Abstraction is the process of <b>hiding implementation details</b> and showing only the essential features to the user.</p>" },
+      { group: "Section A – Definitions", q: "Define Inheritance.", body: "<p>Inheritance is an OOP feature through which one class acquires the properties and methods of another class.</p>" },
+      { group: "Section A – Definitions", q: "Define Polymorphism.", body: "<p>Polymorphism means <b>one interface, many forms</b>. The same method can perform different tasks depending on the object.</p>" },
+      { group: "Section A – Definitions", q: "Define Data Hiding.", body: "<p>Data Hiding is the process of restricting direct access to data so that it cannot be modified accidentally.</p>" },
+      { group: "Section A – Definitions", q: "What is a Constructor?", body: "<p>A constructor is a special member method having the same name as the class. It is automatically called when an object is created.</p>" },
+      { group: "Section A – Definitions", q: "What is a Method?", body: "<p>A method is a block of Java code that performs a specific task.</p>" },
+      { group: "Section A – Definitions", q: "What is an Instance Variable?", body: "<p>An instance variable is a variable declared inside a class but outside all methods.</p>" },
+      { group: "Section A – Definitions", q: "What is a Local Variable?", body: "<p>A local variable is declared inside a method and is accessible only within that method.</p>" },
+      { group: "Section A – Definitions", q: "What is an Array?", body: "<p>An array is a collection of elements of the <b>same data type</b> stored in contiguous memory locations.</p>" },
+      { group: "Section A – Definitions", q: "Define One-Dimensional Array.", body: "<p>A one-dimensional array stores elements in a single row.</p><div class=\"box example\"><b>Example</b><pre>int a[] = new int[10];</pre></div>" },
+      { group: "Section A – Definitions", q: "Define Two-Dimensional Array.", body: "<p>A two-dimensional array stores elements in rows and columns.</p><div class=\"box example\"><b>Example</b><pre>int a[][] = new int[3][4];</pre></div>" },
+      { group: "Section A – Definitions", q: "What is a String?", body: "<p>A String is a sequence of characters enclosed within double quotation marks.</p><div class=\"box example\"><b>Example</b><pre>String name = \"BlueJ\";</pre></div>" },
+      { group: "Section A – Definitions", q: "What is String Immutability?", body: "<p>Strings are immutable, which means once created, their contents cannot be changed.</p>" },
+      { group: "Section A – Definitions", q: "What is <code>charAt()</code>?", body: "<p>The <code>charAt()</code> method returns the character present at a specified index.</p><div class=\"box example\"><b>Example</b><pre>str.charAt(2);</pre></div>" },
+      { group: "Section A – Definitions", q: "What is <code>substring()</code>?", body: "<p>The <code>substring()</code> method extracts a part of a string.</p>" },
+      { group: "Section A – Definitions", q: "What is <code>compareTo()</code>?", body: "<p>The <code>compareTo()</code> method compares two strings alphabetically and returns an integer.</p>" },
+      { group: "Section A – Definitions", q: "What is <code>length</code>?", body: "<p><code>length</code> is a property of an array that returns the total number of elements.</p><div class=\"box example\"><b>Example</b><pre>arr.length</pre></div>" },
+      { group: "Section A – Definitions", q: "What is <code>length()</code>?", body: "<p><code>length()</code> is a String method that returns the total number of characters in a string.</p><div class=\"box example\"><b>Example</b><pre>str.length()</pre></div>" },
+      { group: "Section A – Definitions", q: "What is <code>Double.parseDouble()</code>?", body: "<p><code>Double.parseDouble()</code> converts a numeric String into a double value.</p>" },
+      { group: "Section A – Definitions", q: "What is a Wrapper Class?", body: "<p>A Wrapper Class converts primitive data types into objects.</p><p>Examples:</p><ul><li>Integer</li><li>Double</li><li>Character</li><li>Boolean</li></ul>" },
+      { group: "Section A – Definitions", q: "What is BlueJ?", body: "<p>BlueJ is an Integrated Development Environment (IDE) used for learning and developing Java programs.</p>" }
+    ],
+    mcq: [
+      { q: "Objects communicate with each other through", options: ["Classes", "Objects", "Methods", "Abstraction"], correct: 2 },
+      { q: "Which OOP concept hides implementation details?", options: ["Inheritance", "Abstraction", "Constructor", "Array"], correct: 1 },
+      { q: "Which keyword creates an object?", options: ["create", "object", "class", "new"], correct: 3 },
+      { q: "An object is an instance of", options: ["Array", "Class", "Method", "Constructor"], correct: 1 },
+      { q: "Which OOP concept combines data and methods?", options: ["Inheritance", "Encapsulation", "Polymorphism", "Constructor"], correct: 1 },
+      { q: "Which OOP concept promotes code reusability?", options: ["Array", "Constructor", "Inheritance", "Object"], correct: 2 },
+      { q: "Polymorphism means", options: ["One class many objects", "One interface many forms", "One variable many values", "One constructor many classes"], correct: 1 },
+      { q: "Which declaration correctly creates an integer array of size 10?", options: ["<pre>int a[10];</pre>", "<pre>int a[] = new int[10];</pre>", "<pre>array a[10];</pre>", "<pre>int a = new int[10];</pre>"], correct: 1 },
+      { q: "Array indexing starts from", options: ["1", "-1", "0", "2"], correct: 2 },
+      { q: "Default value of an integer array element is", options: ["null", "1", "0", "Undefined"], correct: 2 },
+      { q: "Which property returns the size of an array?", options: ["size()", "count", "length", "sizeof"], correct: 2 },
+      { q: "Which method returns one character?", options: ["substring()", "compareTo()", "charAt()", "length()"], correct: 2 },
+      { q: "Which method extracts a part of a string?", options: ["substring()", "compareTo()", "replace()", "equals()"], correct: 0 },
+      { q: "Which method compares two strings alphabetically?", options: ["equals()", "compareTo()", "substring()", "indexOf()"], correct: 1 },
+      { q: "Which method returns the number of characters?", options: ["length", "size", "length()", "count()"], correct: 2 },
+      { q: "Strings in Java are", options: ["Mutable", "Immutable", "Integer", "Character Arrays"], correct: 1 },
+      { q: "Which class contains <code>parseDouble()</code>?", options: ["Integer", "Double", "Character", "Math"], correct: 1 },
+      { q: "Output?<pre>String s = \"ICSE\";\nSystem.out.println(s.charAt(1));</pre>", options: ["I", "C", "S", "E"], correct: 1 },
+      { q: "Output?<pre>String s = \"BlueJ\";\nSystem.out.println(s.substring(2));</pre>", options: ["ueJ", "lueJ", "Blue", "ue"], correct: 0 },
+      { q: "Output?<pre>System.out.println(\"ABC\".compareTo(\"ABC\"));</pre>", options: ["1", "-1", "0", "Error"], correct: 2 },
+      { q: "Which declaration correctly creates a 3 × 3 array?", options: ["<pre>int a[][] = new int[3][3];</pre>", "<pre>int a[] = new int[9];</pre>", "<pre>int a[3][3];</pre>", "<pre>array a[3][3];</pre>"], correct: 0 },
+      { q: "Which statement is TRUE?", options: ["Arrays store different data types.", "Arrays store the same data type.", "Arrays have no index.", "Arrays are methods."], correct: 1 },
+      { q: "What is the output?<pre>int a[] = new int[5];\nSystem.out.println(a.length);</pre>", options: ["4", "5", "0", "Error"], correct: 1 },
+      { q: "Which of the following is NOT an OOP feature?", options: ["Abstraction", "Inheritance", "Compilation", "Encapsulation"], correct: 2 },
+      { q: "BlueJ is a", options: ["Compiler", "Browser", "Java IDE", "Operating System"], correct: 2 }
+    ],
+    tipsTitle: "Quick Revision",
+    tips: `
+      <table>
+        <tr><th>Topic</th><th>Remember</th></tr>
+        <tr><td>Class</td><td>Blueprint of Objects</td></tr>
+        <tr><td>Object</td><td>Instance of a Class</td></tr>
+        <tr><td>Encapsulation</td><td>Binding Data & Methods</td></tr>
+        <tr><td>Abstraction</td><td>Hides Implementation</td></tr>
+        <tr><td>Inheritance</td><td>Code Reuse</td></tr>
+        <tr><td>Polymorphism</td><td>One Interface, Many Forms</td></tr>
+        <tr><td>Array Index</td><td>Starts from 0</td></tr>
+        <tr><td>Array Size</td><td><code>length</code></td></tr>
+        <tr><td>String Length</td><td><code>length()</code></td></tr>
+        <tr><td>Character</td><td><code>charAt()</code></td></tr>
+        <tr><td>Extract String</td><td><code>substring()</code></td></tr>
+        <tr><td>Compare Strings</td><td><code>compareTo()</code></td></tr>
+        <tr><td>String to Double</td><td><code>Double.parseDouble()</code></td></tr>
+        <tr><td>Object Creation</td><td><code>new</code> Keyword</td></tr>
+        <tr><td>Java IDE</td><td>BlueJ</td></tr>
+      </table>
+    `
+  },
+  {
+    label: "Part 2 – Fill in the Blanks, True/False & Assertion–Reason",
+    fillblank: [
+      { q: "Java is a __________ oriented programming language.", a: "Object" },
+      { q: "A class is a __________ for creating objects.", a: "Blueprint / Template" },
+      { q: "An object is an __________ of a class.", a: "Instance" },
+      { q: "The keyword used to create an object is __________.", a: "new" },
+      { q: "The process of binding data and methods together is called __________.", a: "Encapsulation" },
+      { q: "The process of hiding implementation details is called __________.", a: "Abstraction" },
+      { q: "The OOP feature that allows code reuse is __________.", a: "Inheritance" },
+      { q: "One interface and many forms refers to __________.", a: "Polymorphism" },
+      { q: "Arrays store elements of the __________ data type.", a: "Same" },
+      { q: "Array indexing starts from __________.", a: "0" },
+      { q: "The property used to find the size of an array is __________.", a: "length" },
+      { q: "The method used to find the length of a String is __________.", a: "length()" },
+      { q: "The method used to return a character from a String is __________.", a: "charAt()" },
+      { q: "The method used to extract a part of a String is __________.", a: "substring()" },
+      { q: "The method used to compare two Strings lexicographically is __________.", a: "compareTo()" },
+      { q: "Strings in Java are __________.", a: "Immutable" },
+      { q: "The wrapper class used for decimal numbers is __________.", a: "Double" },
+      { q: "The method used to convert a String into a double is __________.", a: "Double.parseDouble()" },
+      { q: "The default value of an integer array element is __________.", a: "0" },
+      { q: "A two-dimensional array is also called a __________.", a: "Matrix" },
+      { q: "BlueJ is a Java __________.", a: "IDE" },
+      { q: "The first element of an array is stored at index __________.", a: "0" },
+      { q: "The last element of an array having size <code>n</code> is stored at index __________.", a: "n - 1" },
+      { q: "A String literal is enclosed within __________ quotation marks.", a: "Double" },
+      { q: "Objects communicate with each other through __________.", a: "Methods" }
+    ],
+    truefalse: [
+      { q: "Java is an Object Oriented Programming language.", a: true },
+      { q: "Objects are blueprints of classes.", a: false },
+      { q: "A class is a blueprint of objects.", a: true },
+      { q: "Array indexing starts from 1.", a: false },
+      { q: "Arrays can store elements of different data types together.", a: false },
+      { q: "Strings are immutable.", a: true },
+      { q: "The <code>length</code> property is used for arrays.", a: true },
+      { q: "<code>length()</code> is a property of arrays.", a: false },
+      { q: "<code>charAt()</code> returns a character.", a: true },
+      { q: "<code>substring()</code> changes the original String.", a: false },
+      { q: "<code>compareTo()</code> returns an integer.", a: true },
+      { q: "Objects are created using the keyword <code>new</code>.", a: true },
+      { q: "Constructors always have a return type.", a: false },
+      { q: "A constructor has the same name as the class.", a: true },
+      { q: "<code>Double.parseDouble()</code> returns a double value.", a: true },
+      { q: "BlueJ is an Operating System.", a: false },
+      { q: "Inheritance improves code reusability.", a: true },
+      { q: "Encapsulation binds data and methods together.", a: true },
+      { q: "Abstraction hides implementation details.", a: true },
+      { q: "Polymorphism means one interface and many forms.", a: true },
+      { q: "An array size can change after creation.", a: false },
+      { q: "Every String has index 0 as its first character.", a: true },
+      { q: "A 2D array stores data in rows and columns.", a: true },
+      { q: "Wrapper classes convert primitive data into objects.", a: true },
+      { q: "<code>substring(2)</code> returns the string from index 2 to the end.", a: true }
+    ],
+    assertion: [
+      { q: "<b>Assertion:</b> Java is an object-oriented language.<br><b>Reason:</b> Java supports classes and objects.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Objects are created using the keyword <code>new</code>.<br><b>Reason:</b> <code>new</code> allocates memory for an object.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Arrays can store multiple values.<br><b>Reason:</b> Arrays store elements of the same data type.", options: AR_OPTIONS, correct: 1 },
+      { q: "<b>Assertion:</b> Arrays start from index 0.<br><b>Reason:</b> Java reserves index 1.", options: AR_OPTIONS, correct: 2 },
+      { q: "<b>Assertion:</b> Strings are immutable.<br><b>Reason:</b> String methods create new String objects instead of modifying the original.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> <code>charAt()</code> returns a character.<br><b>Reason:</b> Characters in a String are indexed from 0.", options: AR_OPTIONS, correct: 1 },
+      { q: "<b>Assertion:</b> <code>substring()</code> extracts part of a String.<br><b>Reason:</b> It modifies the original String.", options: AR_OPTIONS, correct: 2 },
+      { q: "<b>Assertion:</b> <code>compareTo()</code> returns an integer.<br><b>Reason:</b> It compares two Strings lexicographically.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Constructors have return types.<br><b>Reason:</b> Constructors initialize objects.", options: AR_OPTIONS, correct: 3 },
+      { q: "<b>Assertion:</b> BlueJ is a Java IDE.<br><b>Reason:</b> It helps write, compile and execute Java programs.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Inheritance improves code reuse.<br><b>Reason:</b> Child classes can use methods of the parent class.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Encapsulation binds data and methods.<br><b>Reason:</b> Both are placed inside a class.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Abstraction hides implementation details.<br><b>Reason:</b> Users only need essential information.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Arrays can store different data types together.<br><b>Reason:</b> Every array element has the same data type.", options: AR_OPTIONS, correct: 3 },
+      { q: "<b>Assertion:</b> <code>length</code> is a property of arrays.<br><b>Reason:</b> Arrays are objects in Java.", options: AR_OPTIONS, correct: 1 },
+      { q: "<b>Assertion:</b> <code>length()</code> is used for Strings.<br><b>Reason:</b> It returns the number of characters.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Objects communicate using methods.<br><b>Reason:</b> Methods define object behaviour.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Every class must contain a constructor.<br><b>Reason:</b> Java automatically provides a default constructor if none is written.", options: AR_OPTIONS, correct: 1 },
+      { q: "<b>Assertion:</b> <code>Double.parseDouble(\"25.5\")</code> returns a double.<br><b>Reason:</b> It converts a numeric String into a primitive double.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Array indices cannot be negative.<br><b>Reason:</b> Negative indices cause an <code>ArrayIndexOutOfBoundsException</code>.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> A two-dimensional array is a matrix.<br><b>Reason:</b> It stores elements in rows and columns.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Strings can be modified using <code>substring()</code>.<br><b>Reason:</b> Strings are immutable.", options: AR_OPTIONS, correct: 3 },
+      { q: "<b>Assertion:</b> Polymorphism allows one interface to have many forms.<br><b>Reason:</b> Different objects can respond differently to the same method.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> Wrapper classes are useful in Java.<br><b>Reason:</b> They convert primitive data types into objects.", options: AR_OPTIONS, correct: 0 },
+      { q: "<b>Assertion:</b> The size of an array cannot be changed after creation.<br><b>Reason:</b> Memory for the array is fixed at the time of creation.", options: AR_OPTIONS, correct: 0 }
+    ],
+    tipsTitle: "Quick Revision - Part 2",
+    tips: `
+      <table>
+        <tr><th>Topic</th><th>Remember</th></tr>
+        <tr><td>Array Index</td><td>Starts from 0</td></tr>
+        <tr><td>Array Size</td><td><code>length</code></td></tr>
+        <tr><td>String Length</td><td><code>length()</code></td></tr>
+        <tr><td>Character</td><td><code>charAt()</code></td></tr>
+        <tr><td>Extract String</td><td><code>substring()</code></td></tr>
+        <tr><td>Compare Strings</td><td><code>compareTo()</code></td></tr>
+        <tr><td>Wrapper Class</td><td><code>Double</code>, <code>Integer</code>, <code>Character</code></td></tr>
+        <tr><td>Object Creation</td><td><code>new</code></td></tr>
+        <tr><td>Constructor</td><td>Same name as class, no return type</td></tr>
+        <tr><td>BlueJ</td><td>Java IDE</td></tr>
+      </table>
+    `
+  },
+  {
+    label: "Part 3 – Question Answers",
+    theory: [
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "1. Differentiate between a Class and an Object.", body: "<table><tr><th>Class</th><th>Object</th></tr><tr><td>Blueprint or template</td><td>Instance of a class</td></tr><tr><td>Defines data and methods</td><td>Contains actual data</td></tr><tr><td>Does not occupy memory until objects are created</td><td>Occupies memory when created</td></tr></table>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "2. What is Object-Oriented Programming (OOP)?", body: "<p>Object-Oriented Programming (OOP) is a programming methodology that organizes software into objects containing data and methods. It makes programs modular, reusable, and easier to maintain.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "3. What is Encapsulation?", body: "<p>Encapsulation is the process of binding data and methods together into a single unit called a class. It helps in protecting data from unauthorized access.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "4. What is Abstraction?", body: "<p>Abstraction is the process of hiding unnecessary implementation details and displaying only the essential features of an object.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "5. State two advantages of Inheritance.", body: "<ul><li>Promotes code reusability.</li><li>Reduces code duplication.</li></ul>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "6. What is Polymorphism?", body: "<p>Polymorphism means \"one interface, many forms\". A single method can behave differently depending on the object or parameters.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "7. What is an Array?", body: "<p>An array is a collection of elements of the same data type stored in contiguous memory locations.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "8. What are the advantages of Arrays?", body: "<ul><li>Stores multiple values using one variable.</li><li>Makes processing data easier using loops.</li></ul>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "9. What is a One-Dimensional Array?", body: "<p>A one-dimensional array stores elements in a single row and is accessed using one index.</p><div class='box example'><b>Example</b><pre>int marks[] = new int[10];</pre></div>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "10. What is a Two-Dimensional Array?", body: "<p>A two-dimensional array stores elements in rows and columns and is represented as a matrix.</p><div class='box example'><b>Example</b><pre>int matrix[][] = new int[3][4];</pre></div>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "11. What is a String?", body: "<p>A String is a sequence of characters enclosed within double quotation marks.</p><div class='box example'><b>Example</b><pre>String name = \"ICSE\";</pre></div>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "12. What is String Immutability?", body: "<p>Strings in Java cannot be changed after creation. Any modification creates a new String object.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "13. What does <code>charAt()</code> do?", body: "<p>The <code>charAt()</code> method returns the character present at a specified index.</p><div class='box example'><b>Example</b><pre>String s = \"JAVA\";\nSystem.out.println(s.charAt(2));</pre><p>Output:</p><pre>V</pre></div>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "14. Explain <code>substring()</code>.", body: "<p>The <code>substring()</code> method extracts part of a String.</p><div class='box example'><b>Example</b><pre>String s = \"Computer\";\nSystem.out.println(s.substring(3));</pre><p>Output:</p><pre>puter</pre></div>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "15. Explain <code>compareTo()</code>.", body: "<p>The <code>compareTo()</code> method compares two Strings lexicographically and returns:</p><ul><li>0 → Equal</li><li>Negative → First String is smaller</li><li>Positive → First String is larger</li></ul>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "16. What is the difference between <code>length</code> and <code>length()</code>?", body: "<table><tr><th>length</th><th>length()</th></tr><tr><td>Array property</td><td>String method</td></tr><tr><td>Returns number of elements</td><td>Returns number of characters</td></tr></table>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "17. What is <code>Double.parseDouble()</code>?", body: "<p>It converts a numeric String into a primitive <code>double</code>.</p><div class='box example'><b>Example</b><pre>double x = Double.parseDouble(\"25.5\");</pre></div>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "18. What is a Wrapper Class?", body: "<p>Wrapper classes convert primitive data types into objects.</p><p>Examples:</p><ul><li>Integer</li><li>Double</li><li>Character</li></ul>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "19. What is BlueJ?", body: "<p>BlueJ is a Java Integrated Development Environment (IDE) designed for learning and developing Java applications.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "20. Why are Arrays useful?", body: "<p>Arrays simplify handling multiple values of the same type and reduce the need for many individual variables.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "21. What is a Constructor?", body: "<p>A constructor is a special method having the same name as the class. It is automatically called when an object is created.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "22. What is a Method?", body: "<p>A method is a block of code that performs a specific task.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "23. What is Data Hiding?", body: "<p>Data Hiding is the process of preventing direct access to data to protect it from accidental modification.</p>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "24. What is the default value of integer array elements?", body: "<p>The default value is:</p><pre>0</pre>" },
+      { group: "Section A – Short Answer Questions (2 Marks Each)", q: "25. Why does Array indexing start from 0?", body: "<p>Java stores the first element at memory offset 0, making index 0 the first valid position.</p>" },
+      
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "1. Explain the four pillars of Object-Oriented Programming.", body: "<p>The four pillars are:</p><ol><li>Encapsulation</li><li>Abstraction</li><li>Inheritance</li><li>Polymorphism</li></ol><p>These concepts make Java programs secure, reusable, and easier to maintain.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "2. Explain the difference between Class and Object with an example.", body: "<p>A class is a blueprint used to create objects, while an object is an instance of a class.</p><div class='box example'><b>Example</b><pre>class Student\n{\n}\n\nStudent s = new Student();</pre><p>Here:</p><ul><li><code>Student</code> → Class</li><li><code>s</code> → Object</li></ul></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "3. Explain Encapsulation with an example.", body: "<p>Encapsulation means combining data and methods inside a class.</p><div class='box example'><b>Example</b><pre>class Student\n{\n    int roll;\n    void display()\n    {\n        System.out.println(roll);\n    }\n}</pre></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "4. Explain Abstraction with a real-life example.", body: "<p>Abstraction hides unnecessary details.</p><div class='box example'><b>Example</b><p>When using an ATM, users only press buttons and receive cash. They do not know the internal processing.</p></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "5. Explain Inheritance with its advantages.", body: "<p>Inheritance allows one class to acquire the properties and methods of another class.</p><p>Advantages:</p><ul><li>Code reusability</li><li>Easier maintenance</li><li>Faster development</li></ul>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "6. Explain Polymorphism with an example.", body: "<p>Polymorphism means one method can have multiple forms.</p><div class='box example'><b>Example</b><p>A method named <code>area()</code> can calculate the area of different shapes.</p></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "7. Explain One-Dimensional Arrays.", body: "<p>A one-dimensional array stores data in a single row.</p><div class='box example'><b>Example</b><pre>int marks[] = new int[5];</pre><p>Access:</p><pre>marks[0]\nmarks[1]</pre></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "8. Explain Two-Dimensional Arrays.", body: "<p>A two-dimensional array stores data in rows and columns.</p><div class='box example'><b>Example</b><pre>int matrix[][] = new int[3][3];</pre></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "9. Explain String methods used in ICSE.", body: "<p>Common methods are:</p><ul><li><code>length()</code></li><li><code>charAt()</code></li><li><code>substring()</code></li><li><code>compareTo()</code></li><li><code>equals()</code></li><li><code>toUpperCase()</code></li><li><code>toLowerCase()</code></li></ul>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "10. Explain <code>compareTo()</code> with examples.", body: "<div class='box example'><b>Examples</b><pre>\"ABC\".compareTo(\"ABC\")</pre><p>Output: <code>0</code></p><pre>\"ABC\".compareTo(\"ABD\")</pre><p>Output: <code>Negative value</code></p><pre>\"ABD\".compareTo(\"ABC\")</pre><p>Output: <code>Positive value</code></p></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "11. Differentiate between <code>charAt()</code> and <code>substring()</code>.", body: "<table><tr><th>charAt()</th><th>substring()</th></tr><tr><td>Returns one character</td><td>Returns part of a String</td></tr><tr><td>Return type is char</td><td>Return type is String</td></tr></table>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "12. Explain Wrapper Classes with examples.", body: "<p>Wrapper classes convert primitive data into objects.</p><p>Examples:</p><ul><li>Integer</li><li>Double</li><li>Character</li><li>Boolean</li></ul><div class='box example'><b>Example</b><pre>double d = Double.parseDouble(\"45.6\");</pre></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "13. Explain Array Traversal.", body: "<p>Array traversal means accessing every element of an array using a loop.</p><div class='box example'><b>Example</b><pre>for(int i=0; i&lt;arr.length; i++)\n{\n    System.out.println(arr[i]);\n}</pre></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "14. Explain advantages of Arrays.", body: "<ul><li>Easy storage of similar data.</li><li>Faster processing.</li><li>Simplifies programming using loops.</li></ul>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "15. Explain why Strings are immutable.", body: "<p>Strings cannot be modified after creation. Whenever a change is made, Java creates a new String object instead of changing the existing one.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "16. Explain the purpose of Constructors.", body: "<p>Constructors initialize objects automatically when they are created.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "17. Explain the role of Methods in Java.", body: "<p>Methods divide a program into smaller reusable units, improving readability and reducing code duplication.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "18. Explain the use of BlueJ.", body: "<p>BlueJ is used to:</p><ul><li>Write Java programs</li><li>Compile code</li><li>Execute programs</li><li>Learn Object-Oriented Programming visually</li></ul>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "19. Explain why Arrays store only one data type.", body: "<p>Arrays are homogeneous collections, meaning all elements must have the same data type for efficient memory management.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "20. Explain how Strings are indexed.", body: "<p>Each character in a String has an index starting from 0.</p><div class='box example'><b>Example</b><pre>JAVA\n\nJ → 0\nA → 1\nV → 2\nA → 3</pre></div>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "21. Differentiate between Local Variables and Instance Variables.", body: "<table><tr><th>Local Variable</th><th>Instance Variable</th></tr><tr><td>Declared inside methods</td><td>Declared inside class</td></tr><tr><td>Scope limited to method</td><td>Accessible by all methods of the object</td></tr></table>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "22. Explain memory allocation for Objects.", body: "<p>When the <code>new</code> keyword is used, memory is allocated in the heap for the object.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "23. Explain why methods improve code quality.", body: "<p>Methods reduce repetition, improve readability, simplify testing, and encourage code reuse.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "24. Explain the importance of OOP in Java.", body: "<p>OOP helps organize programs into reusable components, making them modular, secure, and easier to maintain.</p>" },
+      { group: "Section B – Long Answer Questions (3–5 Marks)", q: "25. Explain why Java is platform independent.", body: "<p>Java programs are compiled into bytecode, which runs on the Java Virtual Machine (JVM). This allows Java programs to run on any operating system that has a JVM.</p>" }
+    ]
+  },
+  {
+    label: "Part 4 – Find the Errors & Predict the Output",
+    errors: [
+      { q: "1. <code>String s = 'Hello';</code>", body: "<b>Answer:</b><pre>String s = \"Hello\";</pre><p><b>Explanation:</b> Strings must be enclosed in double quotes.</p>" },
+      { q: "2. <code>char ch = \"A\";</code>", body: "<b>Answer:</b><pre>char ch = 'A';</pre><p><b>Explanation:</b> Characters use single quotes.</p>" },
+      { q: "3. <code>int arr[10];</code>", body: "<b>Answer:</b><pre>int arr[] = new int[10];</pre>" },
+      { q: "4. <code>double d = parseDouble(\"45.6\");</code>", body: "<b>Answer:</b><pre>double d = Double.parseDouble(\"45.6\");</pre>" },
+      { q: "5. <code>System.out.println(str.charat(2));</code>", body: "<b>Answer:</b><pre>System.out.println(str.charAt(2));</pre>" },
+      { q: "6. <code>System.out.println(str.length);</code>", body: "<b>Answer:</b><pre>System.out.println(str.length());</pre>" },
+      { q: "7. <code>System.out.println(arr.length());</code>", body: "<b>Answer:</b><pre>System.out.println(arr.length);</pre>" },
+      { q: "8. <pre>String s = \"BlueJ\";\nSystem.out.println(s.substring(5,2));</pre>", body: "<b>Answer:</b><pre>String s = \"BlueJ\";\nSystem.out.println(s.substring(2,5));</pre>" },
+      { q: "9. <code>String s = BlueJ;</code>", body: "<b>Answer:</b><pre>String s = \"BlueJ\";</pre>" },
+      { q: "10. <code>int a = new int[5];</code>", body: "<b>Answer:</b><pre>int a[] = new int[5];</pre>" },
+      { q: "11. <code>double d = Double.parseDouble(25.5);</code>", body: "<b>Answer:</b><pre>double d = Double.parseDouble(\"25.5\");</pre>" },
+      { q: "12. <code>System.out.println(\"JAVA\".charAt(4));</code>", body: "<b>Answer:</b><pre>System.out.println(\"JAVA\".charAt(3));</pre>" },
+      { q: "13. <pre>String s = \"JAVA\";\nSystem.out.println(s.substring(1,5));</pre>", body: "<b>Answer:</b><pre>System.out.println(s.substring(1,4));</pre>" },
+      { q: "14. <pre>String s = \"ICSE\";\nSystem.out.println(s.compare(\"JAVA\"));</pre>", body: "<b>Answer:</b><pre>System.out.println(s.compareTo(\"JAVA\"));</pre>" },
+      { q: "15. <code>System.out.println(\"ICSE\".length);</code>", body: "<b>Answer:</b><pre>System.out.println(\"ICSE\".length());</pre>" },
+      { q: "16. <code>int arr[]=new int[-5];</code>", body: "<b>Answer:</b><pre>int arr[]=new int[5];</pre>" },
+      { q: "17. <pre>String s = null;\nSystem.out.println(s.charAt(0));</pre>", body: "<b>Answer:</b><p>A String object should be initialized before calling methods.</p><pre>String s = \"Hello\";\nSystem.out.println(s.charAt(0));</pre>" },
+      { q: "18. <pre>int arr[]=new int[4];\nSystem.out.println(arr[4]);</pre>", body: "<b>Answer:</b><pre>System.out.println(arr[3]);</pre>" },
+      { q: "19. <code>char c=\"B\";</code>", body: "<b>Answer:</b><pre>char c='B';</pre>" },
+      { q: "20. <pre>String s=\"JAVA\";\nSystem.out.println(s.substring(-1));</pre>", body: "<b>Answer:</b><pre>System.out.println(s.substring(0));</pre>" },
+      { q: "21. <code>Double.ParseDouble(\"45\");</code>", body: "<b>Answer:</b><pre>Double.parseDouble(\"45\");</pre>" },
+      { q: "22. <code>System.out.println(arr.lenght);</code>", body: "<b>Answer:</b><pre>System.out.println(arr.length);</pre>" },
+      { q: "23. <code>System.out.println(str.CharAt(2));</code>", body: "<b>Answer:</b><pre>System.out.println(str.charAt(2));</pre>" },
+      { q: "24. <code>String s='JAVA';</code>", body: "<b>Answer:</b><pre>String s=\"JAVA\";</pre>" },
+      { q: "25. <code>System.out.println(\"ABC\".substring(5));</code>", body: "<b>Answer:</b><pre>System.out.println(\"ABC\".substring(2));</pre>" }
+    ],
+    output: [
+      { q: "1. <pre>String s=\"BlueJ\";\nSystem.out.println(s.charAt(2));</pre>", body: "<b>Answer:</b><pre>u</pre>" },
+      { q: "2. <pre>String s=\"Computer\";\nSystem.out.println(s.substring(3));</pre>", body: "<b>Answer:</b><pre>puter</pre>" },
+      { q: "3. <pre>String s=\"Computer\";\nSystem.out.println(s.substring(2,6));</pre>", body: "<b>Answer:</b><pre>mput</pre>" },
+      { q: "4. <pre>System.out.println(\"ABC\".compareTo(\"ABC\"));</pre>", body: "<b>Answer:</b><pre>0</pre>" },
+      { q: "5. <pre>System.out.println(\"ABC\".compareTo(\"ABD\"));</pre>", body: "<b>Answer:</b><p>A negative integer</p>" },
+      { q: "6. <pre>System.out.println(\"ABD\".compareTo(\"ABC\"));</pre>", body: "<b>Answer:</b><p>A positive integer</p>" },
+      { q: "7. <pre>int a[]={10,20,30,40};\nSystem.out.println(a.length);</pre>", body: "<b>Answer:</b><pre>4</pre>" },
+      { q: "8. <pre>int a[]=new int[5];\nSystem.out.println(a[2]);</pre>", body: "<b>Answer:</b><pre>0</pre>" },
+      { q: "9. <pre>String s=\"ICSE\";\nSystem.out.println(s.length());</pre>", body: "<b>Answer:</b><pre>4</pre>" },
+      { q: "10. <pre>double d=Double.parseDouble(\"25.75\");\nSystem.out.println(d);</pre>", body: "<b>Answer:</b><pre>25.75</pre>" },
+      { q: "11. <pre>String s=\"JAVA\";\nSystem.out.println(s.charAt(0));</pre>", body: "<b>Answer:</b><pre>J</pre>" },
+      { q: "12. <pre>System.out.println(\"HELLO\".substring(1));</pre>", body: "<b>Answer:</b><pre>ELLO</pre>" },
+      { q: "13. <pre>System.out.println(\"HELLO\".substring(1,4));</pre>", body: "<b>Answer:</b><pre>ELL</pre>" },
+      { q: "14. <pre>int x=5;\nSystem.out.println(++x);</pre>", body: "<b>Answer:</b><pre>6</pre>" },
+      { q: "15. <pre>int x=5;\nSystem.out.println(x++);</pre>", body: "<b>Answer:</b><pre>5</pre>" },
+      { q: "16. <pre>int a[]={5,10,15};\nSystem.out.println(a[1]);</pre>", body: "<b>Answer:</b><pre>10</pre>" },
+      { q: "17. <pre>String s=\"PROGRAM\";\nSystem.out.println(s.charAt(s.length()-1));</pre>", body: "<b>Answer:</b><pre>M</pre>" },
+      { q: "18. <pre>String s=\"ICSE\";\nSystem.out.println(s.substring(0,2));</pre>", body: "<b>Answer:</b><pre>IC</pre>" },
+      { q: "19. <pre>String s=\"JAVA\";\nSystem.out.println(s.toLowerCase());</pre>", body: "<b>Answer:</b><pre>java</pre>" },
+      { q: "20. <pre>String s=\"bluej\";\nSystem.out.println(s.toUpperCase());</pre>", body: "<b>Answer:</b><pre>BLUEJ</pre>" },
+      { q: "21. <pre>String s=\" Computer \";\nSystem.out.println(s.trim());</pre>", body: "<b>Answer:</b><pre>Computer</pre>" },
+      { q: "22. <pre>String s=\"ICSE\";\nSystem.out.println(s.replace('C','X'));</pre>", body: "<b>Answer:</b><pre>IXSE</pre>" },
+      { q: "23. <pre>String s=\"HELLO\";\nSystem.out.println(s.indexOf('L'));</pre>", body: "<b>Answer:</b><pre>2</pre>" },
+      { q: "24. <pre>String s=\"HELLO\";\nSystem.out.println(s.lastIndexOf('L'));</pre>", body: "<b>Answer:</b><pre>3</pre>" },
+      { q: "25. <pre>String s=\"JAVA\";\nSystem.out.println(s.equals(\"JAVA\"));</pre>", body: "<b>Answer:</b><pre>true</pre>" }
+    ],
+    tipsTitle: "Quick Revision - Common Errors",
+    tips: `
+      <ul>
+        <li>Use <b>double quotes</b> (<code>" "</code>) for Strings.</li>
+        <li>Use <b>single quotes</b> (<code>' '</code>) for characters.</li>
+        <li>Arrays use <b>length</b>.</li>
+        <li>Strings use <b>length()</b>.</li>
+        <li>Method names are <b>case-sensitive</b>.</li>
+        <li>Array index starts from <b>0</b>.</li>
+        <li><code>substring(begin,end)</code> excludes the ending index.</li>
+        <li><code>charAt()</code> returns a single character.</li>
+        <li><code>compareTo()</code> returns an integer.</li>
+        <li><code>parseDouble()</code> belongs to the <code>Double</code> wrapper class.</li>
+      </ul>
+    `
+  },
+  {
+    label: "Part 5 – Programming Questions (No Solutions)",
+    programs: [
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>1. Largest Element</b><br>Write a program to input 10 integers into an array and display the largest number." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>2. Smallest Element</b><br>Write a program to input 10 integers into an array and display the smallest number." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>3. Sum and Average</b><br>Write a program to input 15 integers into an array and calculate the sum and average." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>4. Even and Odd Numbers</b><br>Write a program to input 20 integers and display all even numbers followed by all odd numbers." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>5. Count Even and Odd Numbers</b><br>Write a program to count the number of even and odd elements in an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>6. Positive, Negative and Zero</b><br>Write a program to input 15 integers and count the positive, negative and zero values." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>7. Search an Element</b><br>Write a program to search for a given number using Linear Search and display whether it is found or not." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>8. Reverse an Array</b><br>Write a program to reverse the elements of an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>9. Second Largest Number</b><br>Write a program to find the second largest element of an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>10. Second Smallest Number</b><br>Write a program to find the second smallest element." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>11. Ascending Order</b><br>Write a program to arrange array elements in ascending order using Bubble Sort." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>12. Descending Order</b><br>Write a program to arrange array elements in descending order." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>13. Count Prime Numbers</b><br>Write a program to count the prime numbers present in an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>14. Display Prime Numbers</b><br>Write a program to display only the prime numbers stored in an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>15. Count Perfect Squares</b><br>Write a program to count how many perfect squares are present in an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>16. Find Duplicate Elements</b><br>Write a program to display all duplicate elements present in an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>17. Remove Duplicate Elements</b><br>Write a program to remove duplicate values and display only unique elements." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>18. Frequency of Each Element</b><br>Write a program to count the frequency of every element in an array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>19. Merge Two Arrays</b><br>Write a program to merge two arrays into a third array." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>20. Copy One Array into Another</b><br>Write a program to copy all elements from one array to another." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>21. Rotate Array Left</b><br>Write a program to rotate the array one position towards the left." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>22. Rotate Array Right</b><br>Write a program to rotate the array one position towards the right." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>23. Check Palindrome Array</b><br>Write a program to check whether an array reads the same forwards and backwards." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>24. Find Missing Number</b><br>An array contains numbers from 1 to 20 with one number missing. Write a program to find the missing number." },
+      { group: "SECTION A – One-Dimensional Array Programs", q: "<b>25. Separate Positive and Negative Numbers</b><br>Write a program to display positive numbers first followed by negative numbers." },
+      
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>26. Matrix Input and Display</b><br>Write a program to input an m × n matrix and display it neatly in matrix form." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>27. Row Sum</b><br>Write a program to display the sum of every row." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>28. Column Sum</b><br>Write a program to display the sum of every column." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>29. Principal Diagonal Sum</b><br>Write a program to calculate the sum of the principal diagonal." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>30. Secondary Diagonal Sum</b><br>Write a program to calculate the sum of the secondary diagonal." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>31. Largest Element</b><br>Write a program to find the largest element in a matrix." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>32. Smallest Element</b><br>Write a program to find the smallest element in a matrix." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>33. Boundary Elements</b><br>Write a program to display only the boundary elements of a square matrix." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>34. Upper Triangular Matrix</b><br>Write a program to display the upper triangular elements of a matrix." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>35. Lower Triangular Matrix</b><br>Write a program to display the lower triangular elements." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>36. Matrix Transpose</b><br>Write a program to find the transpose of a matrix." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>37. Matrix Addition</b><br>Write a program to add two matrices." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>38. Matrix Multiplication</b><br>Write a program to multiply two matrices." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>39. Identity Matrix</b><br>Write a program to check whether a matrix is an identity matrix." },
+      { group: "SECTION B – Two-Dimensional Array Programs", q: "<b>40. Symmetric Matrix</b><br>Write a program to check whether a matrix is symmetric." },
+      
+      { group: "SECTION C – String Programs", q: "<b>41. Palindrome Word</b><br>Write a program to check whether a given word is a palindrome." },
+      { group: "SECTION C – String Programs", q: "<b>42. Special Word</b><br>A Special Word is one whose first and last characters are the same.<br><br>Write a program to check whether the given word is a Special Word." },
+      { group: "SECTION C – String Programs", q: "<b>43. Reverse a String</b><br>Write a program to reverse a String without using built-in reverse methods." },
+      { group: "SECTION C – String Programs", q: "<b>44. Count Vowels and Consonants</b><br>Write a program to count vowels and consonants in a word." },
+      { group: "SECTION C – String Programs", q: "<b>45. Count Uppercase and Lowercase Letters</b><br>Write a program to count uppercase and lowercase letters separately." },
+      { group: "SECTION C – String Programs", q: "<b>46. Count Digits and Alphabets</b><br>Write a program to count digits, alphabets and special symbols." },
+      { group: "SECTION C – String Programs", q: "<b>47. Count Words</b><br>Write a program to count the number of words in a sentence." },
+      { group: "SECTION C – String Programs", q: "<b>48. Print Initials</b><br>Write a program to print the initials of every word in a sentence.<br><br>Example:<br><code>Computer Applications with Java</code><br><br>Output:<br><code>CAWJ</code>" },
+      { group: "SECTION C – String Programs", q: "<b>49. Replace Vowels</b><br>Write a program to replace every vowel with '*'." },
+      { group: "SECTION C – String Programs", q: "<b>50. Frequency of a Character</b><br>Write a program to count how many times a given character occurs." },
+      { group: "SECTION C – String Programs", q: "<b>51. Frequency of Every Character</b><br>Write a program to display the frequency of each character." },
+      { group: "SECTION C – String Programs", q: "<b>52. Count Vowels Individually</b><br>Display the number of A, E, I, O, U present in the given String." },
+      { group: "SECTION C – String Programs", q: "<b>53. Consecutive Vowel Pairs</b><br>Write a program to display every pair of consecutive vowels occurring in a word.<br><br>Example:<br><code>BEAUTIFUL</code><br><br>Output:<br><code>EA<br>AU<br>UI</code>" },
+      { group: "SECTION C – String Programs", q: "<b>54. Remove Extra Spaces</b><br>Write a program to remove extra spaces between words." },
+      { group: "SECTION C – String Programs", q: "<b>55. Longest Word</b><br>Write a program to find the longest word in a sentence." },
+      { group: "SECTION C – String Programs", q: "<b>56. Smallest Word</b><br>Write a program to find the shortest word." },
+      { group: "SECTION C – String Programs", q: "<b>57. Reverse Every Word</b><br>Write a program to reverse every word individually without changing the order of words.<br><br>Example:<br><code>JAVA PROGRAM</code><br><br>Output:<br><code>AVAJ MARGORP</code>" },
+      { group: "SECTION C – String Programs", q: "<b>58. Alphabetical Order</b><br>Write a program to display all words of a sentence in alphabetical order." },
+      { group: "SECTION C – String Programs", q: "<b>59. Anagram</b><br>Write a program to check whether two words are anagrams." },
+      { group: "SECTION C – String Programs", q: "<b>60. Toggle Case</b><br>Write a program to convert uppercase letters to lowercase and lowercase letters to uppercase." },
+      
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>61.</b> Input names of 20 students and display them alphabetically." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>62.</b> Input marks of 10 students and display the topper." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>63.</b> Input marks of 20 students and calculate:<ul><li>Highest marks</li><li>Lowest marks</li><li>Average marks</li></ul>" },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>64.</b> Input a sentence and display every word on a separate line." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>65.</b> Input a sentence and display the words in reverse order." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>66.</b> Input a String and display only the vowels." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>67.</b> Input a String and display only consonants." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>68.</b> Input an array and display all Armstrong numbers present in it." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>69.</b> Input an array and display all Perfect numbers." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>70.</b> Input an array and display all Palindrome numbers." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>71.</b> Input a sentence and count the number of words beginning with vowels." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>72.</b> Input a sentence and count the words ending with consonants." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>73.</b> Input an array and separate prime and composite numbers." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>74.</b> Input a square matrix and interchange the principal and secondary diagonals." },
+      { group: "SECTION D – Mixed Programming Questions", q: "<b>75.</b> Input a square matrix and display the elements in spiral order." }
+    ],
+    tipsTitle: "Instructions & Preparation Tips",
+    tips: `
+      <h3>📝 Instructions</h3>
+      <ul>
+        <li>Write the programs using <b>BlueJ (Java)</b>.</li>
+        <li>Use meaningful variable names and proper indentation.</li>
+        <li>Include comments wherever necessary.</li>
+        <li>Display appropriate messages.</li>
+        <li><b>No solutions are provided</b> in this section to encourage active practice.</li>
+      </ul>
+      
+      <h3>⭐ High-Probability ICSE Practice Programs</h3>
+      <p>These are the programs most commonly asked in ICSE Class 10 Computer Applications examinations and school assessments.</p>
+      <div style="column-count: 2; column-gap: 20px;">
+        <ul>
+          <li>Palindrome Word</li>
+          <li>Special Word</li>
+          <li>Consecutive Vowel Pairs</li>
+          <li>Count Vowels and Consonants</li>
+          <li>Reverse String</li>
+          <li>Count Words</li>
+          <li>Frequency of Characters</li>
+          <li>Linear Search</li>
+          <li>Bubble Sort (Ascending)</li>
+          <li>Largest & Smallest Element</li>
+          <li>Second Largest Element</li>
+          <li>Matrix Input and Display</li>
+          <li>Row Sum and Column Sum</li>
+          <li>Principal Diagonal Sum</li>
+          <li>Boundary Elements of Matrix</li>
+          <li>Matrix Transpose</li>
+          <li>Matrix Addition & Multiplication</li>
+          <li>Identity Matrix</li>
+          <li>Symmetric Matrix</li>
+        </ul>
+      </div>
+
+      <h3>💡 Practice Tip</h3>
+      <p>Before attempting these programs, revise the following Java concepts:</p>
+      <ul>
+        <li><code>for</code> loop and Nested <code>for</code> loops</li>
+        <li><code>if-else</code></li>
+        <li>Arrays (<code>length</code>)</li>
+        <li>Strings (<code>length()</code>, <code>charAt()</code>, <code>substring()</code>, <code>compareTo()</code>, <code>indexOf()</code>, <code>toUpperCase()</code>, <code>toLowerCase()</code>)</li>
+        <li>Wrapper Class (<code>Double.parseDouble()</code>)</li>
+      </ul>
+    `
+  }
+];
+
+const SECTIONS = [
+  { key:"theory",    title:"Theory Q&A",         icon:"T" },
+  { key:"mcq",       title:"MCQs",               icon:"A" },
+  { key:"fillblank", title:"Fill Blanks",        icon:"B" },
+  { key:"truefalse", title:"True/False",         icon:"C" },
+  { key:"assertion", title:"Assertion & Reason", icon:"D" },
+  { key:"errors",    title:"Find Errors",        icon:"&lt;!&gt;" },
+  { key:"output",    title:"Predict Output",     icon:"&gt;_" },
+  { key:"programs",  title:"Programs",           icon:"&lt;/&gt;", countsInProgress: false }
+];
+
+let revealedCount = 0;
+let totalCount = 0;
+
+function letter(i){ return "ABCD"[i]; }
+
+function buildOptionHtml(opt){
+  return opt.startsWith("<pre>") ? opt : opt;
+}
+
+function makeMcqCard(item, gid){
+  const card = document.createElement("div");
+  card.className = "card" + (item.star ? " star" : "");
+  const optsHtml = item.options.map((opt,i)=>{
+    const isCorrect = i === item.correct;
+    return `<li class="opt" data-correct="${isCorrect}"><b>${letter(i)})</b> ${buildOptionHtml(opt)}</li>`;
+  }).join("");
+
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="qid">${gid}</span>
+      <div class="qtext">${item.q} ${item.star ? '<span class="star-badge">⭐</span>' : ''}</div>
+    </div>
+    <ul class="options">${optsHtml}</ul>
+    <button class="reveal-btn">
+      <span><span class="lbl-closed">Reveal answer</span><span class="lbl-open">Hide answer</span></span>
+      <span class="chev">⌄</span>
+    </button>
+    <div class="answer"><div class="answer-inner">
+      <div class="answer-line true"><span class="tick">✅</span><span>${letter(item.correct)}) ${item.options[item.correct].replace(/<\/?pre>/g,"")}</span></div>
+    </div></div>
+  `;
+  wireReveal(card, gid);
+  return card;
+}
+
+function makeTheoryCard(item, gid){
+  const card = document.createElement("div");
+  card.className = "card" + (item.star ? " star" : "");
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="qid">Q${gid}</span>
+      <div class="qtext">${item.q} ${item.star ? '<span class="star-badge">⭐</span>' : ''}</div>
+    </div>
+    <button class="reveal-btn">
+      <span><span class="lbl-closed">Reveal answer</span><span class="lbl-open">Hide answer</span></span>
+      <span class="chev">⌄</span>
+    </button>
+    <div class="answer"><div class="answer-inner theory-body">
+      ${item.body}
+    </div></div>
+  `;
+  wireReveal(card, gid);
+  return card;
+}
+
+function makeFillCard(item, gid){
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="qid">${gid}</span>
+      <div class="qtext">${item.q}</div>
+    </div>
+    <button class="reveal-btn">
+      <span><span class="lbl-closed">Reveal answer</span><span class="lbl-open">Hide answer</span></span>
+      <span class="chev">⌄</span>
+    </button>
+    <div class="answer"><div class="answer-inner">
+      <div class="answer-line true"><span class="tick">✅</span><span class="answer-mono">${item.a}</span></div>
+    </div></div>
+  `;
+  wireReveal(card, gid);
+  return card;
+}
+
+function makeTfCard(item, gid){
+  const card = document.createElement("div");
+  card.className = "card";
+  const chip = item.a ? '<span class="tf-chip true">TRUE</span>' : '<span class="tf-chip false">FALSE</span>';
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="qid">${gid}</span>
+      <div class="qtext">${item.q}</div>
+    </div>
+    <button class="reveal-btn">
+      <span><span class="lbl-closed">Reveal answer</span><span class="lbl-open">Hide answer</span></span>
+      <span class="chev">⌄</span>
+    </button>
+    <div class="answer"><div class="answer-inner">
+      <div class="answer-line ${item.a ? 'true':'false'}">
+        <span class="tick">${item.a ? '✅' : '❌'}</span><span>${item.a ? 'True' : 'False'}</span>${chip}
+      </div>
+      ${item.ex ? `<div class="explain"><b>Explanation:</b> ${item.ex}</div>` : ''}
+    </div></div>
+  `;
+  wireReveal(card, gid);
+  return card;
+}
+
+function makeProgramCard(item, gid){
+  const card = document.createElement("div");
+  card.className = "program-card" + (item.star ? " star" : "");
+  card.innerHTML = `
+    <span class="practice-num">Q${gid}</span>
+    <div class="program-q">${item.q} ${item.star ? '<span class="star-badge">⭐</span>' : ''}</div>
+  `;
+  return card;
+}
+
+function wireReveal(card, gid){
+  const btn = card.querySelector(".reveal-btn");
+  const ans = card.querySelector(".answer");
+  let seen = false;
+  btn.addEventListener("click", ()=>{
+    const opening = !ans.classList.contains("open");
+    ans.classList.toggle("open");
+    btn.classList.toggle("open");
+    if(opening){
+      const opts = card.querySelectorAll(".opt");
+      opts.forEach(o=>{ if(o.dataset.correct === "true") o.classList.add("correct"); });
+      if(!seen){ seen = true; revealedCount++; updateProgress(); }
+    }
+  });
+}
+
+function updateProgress(){
+  document.getElementById("compileCount").textContent = revealedCount;
+  document.getElementById("compileTotal").textContent = totalCount;
+  const pct = totalCount ? Math.round((revealedCount/totalCount)*100) : 0;
+  document.getElementById("trackFill").style.width = pct + "%";
+  const msg = document.getElementById("compileMsg");
+  if(pct === 0) msg.textContent = "Ready to compile...";
+  else if(pct < 30) msg.textContent = "Warming up the JVM...";
+  else if(pct < 70) msg.textContent = "Compiling nicely, keep going...";
+  else if(pct < 100) msg.textContent = "Almost there, no errors found...";
+  else msg.textContent = "✅ Build Successful — full revision complete!";
+}
+
+function renderAll(){
+  const tabBar = document.getElementById("tabBar");
+  const panelWrap = document.getElementById("panelWrap");
+
+  SECTIONS.forEach((sec, si)=>{
+    let sectionTotal = 0;
+    PARTS.forEach(p=> sectionTotal += (p[sec.key] || []).length);
+    if(sec.countsInProgress !== false) totalCount += sectionTotal;
+
+    const tab = document.createElement("div");
+    tab.className = "tab" + (si === 0 ? " active" : "");
+    tab.dataset.target = sec.key;
+    tab.innerHTML = `${sec.icon} ${sec.title} <span class="n">${sectionTotal}</span>`;
+    tab.addEventListener("click", ()=>{
+      document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("panel-"+sec.key).classList.add("active");
+    });
+    tabBar.appendChild(tab);
+
+    const panel = document.createElement("div");
+    panel.className = "panel" + (si === 0 ? " active" : "");
+    panel.id = "panel-"+sec.key;
+
+    if (sec.key === "programs"){
+      const note = document.createElement("div");
+      note.className = "practice-note";
+      note.textContent = "Write complete Java programs using BlueJ. Ensure proper indentation and meaningful messages.";
+      panel.appendChild(note);
+    }
+
+    let gCounter = 0;
+    PARTS.forEach(part=>{
+      const items = part[sec.key] || [];
+      if(!items.length) return;
+      const label = document.createElement("div");
+      label.className = "part-label";
+      label.textContent = part.label;
+      panel.appendChild(label);
+
+      // We inject the Quick Revision banner into whichever panel is the first to be populated for the part
+      if(part.tips && (sec.key === "theory" || sec.key === "fillblank" || sec.key === "errors" || sec.key === "programs")){
+        const banner = document.createElement("div");
+        banner.className = "tips-banner";
+        const title = part.tipsTitle || `⭐ Exam Tips — ${part.label}`;
+        banner.innerHTML = `<h3>${title}</h3>${part.tips}`;
+        panel.appendChild(banner);
+      }
+
+      let currentGroup = null;
+      items.forEach(item=>{
+        gCounter++;
+        if((sec.key === "theory" || sec.key === "errors" || sec.key === "output" || sec.key === "programs") && item.group && item.group !== currentGroup){
+          currentGroup = item.group;
+          const gLabel = document.createElement("div");
+          gLabel.className = "group-label";
+          gLabel.textContent = currentGroup;
+          panel.appendChild(gLabel);
+        }
+        let cardEl;
+        if(sec.key === "mcq" || sec.key === "assertion") cardEl = makeMcqCard(item, gCounter);
+        else if(sec.key === "theory" || sec.key === "errors" || sec.key === "output") cardEl = makeTheoryCard(item, gCounter);
+        else if(sec.key === "fillblank") cardEl = makeFillCard(item, gCounter);
+        else if(sec.key === "truefalse") cardEl = makeTfCard(item, gCounter);
+        else if(sec.key === "programs") cardEl = makeProgramCard(item, gCounter);
+        panel.appendChild(cardEl);
+      });
+    });
+
+    panelWrap.appendChild(panel);
+  });
+
+  document.getElementById("compileTotal").textContent = totalCount;
+  document.getElementById("footerCount").textContent = `${totalCount} questions loaded across ${PARTS.length} part${PARTS.length>1?'s':''}`;
+}
+
+renderAll();
+</script>
+</body>
+</html>
